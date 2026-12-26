@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدية خاصة</title>
+  <style>
+    :root {
+      --bg1: #140819;
+      --bg2: #3a123f;
+      --accent: #ff4d8d;
+      --accent2: #ffb3c6;
+      --card: rgba(255, 255, 255, 0.08);
+      --text: #fff7fa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1) 72%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      padding: 20px;
+      overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+
+    body.burst-bg {
+      background: radial-gradient(circle at center, #8a1756, #21051b 75%);
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #c9184a);
+      box-shadow: 0 12px 28px rgba(255, 77, 141, 0.35);
+      transition: transform 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active { transform: scale(0.94); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: none;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* صندوق الهدية */
+    .gift-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .box {
+      position: relative;
+      width: 142px;
+      height: 120px;
+      background: linear-gradient(180deg, #ff5c8a, #b51748);
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+      margin-top: 34px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .box::before {
+      content: "";
+      position: absolute;
+      inset: 0 57px;
+      background: linear-gradient(180deg, #ffe5ec, #ffccd5);
+    }
+
+    .lid {
+      position: absolute;
+      top: 18px;
+      width: 160px;
+      height: 38px;
+      background: linear-gradient(180deg, #ff759f, #c9184a);
+      border-radius: 12px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transform-origin: left bottom;
+    }
+
+    .lid::before {
+      content: "";
+      position: absolute;
+      inset: 0 66px;
+      background: #fff0f5;
+    }
+
+    .explode .lid {
+      transform: translateY(-130px) rotate(-42deg) scale(1.15);
+      opacity: 0;
+    }
+
+    .explode .box {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+
+    .shake { animation: shake 0.42s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-3deg); }
+      40% { transform: translateX(10px) rotate(3deg); }
+      60% { transform: translateX(-7px) rotate(-2deg); }
+      80% { transform: translateX(7px) rotate(2deg); }
+    }
+
+    .msg-box {
+      width: 100%;
+      background: rgba(255, 77, 141, 0.14);
+      border: 1px solid rgba(255, 179, 198, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      line-height: 1.8;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .wait-headline {
+      width: 100%;
+      font-size: 1.65rem;
+      font-weight: 900;
+      line-height: 1.5;
+      color: #fff;
+      text-shadow: 0 6px 24px rgba(255, 77, 141, 0.45);
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 179, 198, 0.25);
+    }
+
+    .big-countdown {
+      font-size: 6rem;
+      font-weight: 950;
+      line-height: 1;
+      color: #ffd6e4;
+      text-shadow: 0 0 38px rgba(255, 77, 141, 0.85);
+      animation: popNum 0.55s cubic-bezier(0.2, 1.4, 0.3, 1);
+    }
+
+    @keyframes popNum {
+      from { transform: scale(0.35); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .timer-text {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.5s linear;
+    }
+
+    .letter-card {
+      width: 100%;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      text-align: right;
+      line-height: 2.05;
+      font-size: 1.02rem;
+      white-space: pre-line;
+      max-height: 75dvh;
+      overflow-y: auto;
+    }
+
+    .highlight-pink {
+      color: #ff9ebb;
+      font-weight: 800;
+      text-shadow: 0 0 14px rgba(255, 77, 141, 0.55);
+    }
+
+    .final-sign {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 179, 198, 0.3);
+      text-align: center;
+      font-size: 1.85rem;
+      font-weight: 950;
+      letter-spacing: 1px;
+      color: #ffd6e4;
+      text-shadow: 0 0 22px rgba(255, 77, 141, 0.75);
+      direction: ltr;
+    }
+
+    .petal {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      animation: fallPetal linear forwards;
+      z-index: 40;
+    }
+
+    @keyframes fallPetal {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.95; }
+      100% { transform: translateY(112dvh) translateX(48px) rotate(420deg); opacity: 0.1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة 1: البداية -->
+  <section class="screen active" id="screen-start">
+    <p style="color: var(--accent2);">مفاجأة صغيرة إلك</p>
+    <h1 style="font-size: 1.75rem;">جاهزة؟</h1>
+    <button class="btn" id="start-btn">افتح الهدية</button>
+  </section>
+
+  <!-- شاشة 2: الهدية -->
+  <section class="screen" id="screen-gift">
+    <div class="gift-wrap" id="gift-box" aria-label="صندوق الهدية">
+      <div class="lid"></div>
+      <div class="box"></div>
+    </div>
+    <div class="msg-box" id="gift-msg">اضغطي على الهدية حتى تفتحينها.</div>
+  </section>
+
+  <!-- شاشة 3: الأسئلة -->
+  <section class="screen" id="screen-prompt">
+    <div class="msg-box" id="prompt-text" style="font-size: 1.2rem; padding: 20px;"></div>
+    <div class="row-btns" id="prompt-actions"></div>
+  </section>
+
+  <!-- شاشة 4: عداد الدقيقة -->
+  <section class="screen" id="screen-wait">
+    <div class="wait-headline" id="wait-msg">يلا يوسيني تحمليني بس دقيقه</div>
+    <div class="timer-text" id="wait-timer">01:00</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="wait-bar"></div>
+    </div>
+  </section>
+
+  <!-- شاشة 5: آخر 3 ثواني -->
+  <section class="screen" id="screen-countdown">
+    <div class="big-countdown" id="big-num">1</div>
+  </section>
+
+  <!-- شاشة 6: الكليشة -->
+  <section class="screen" id="screen-letter">
+    <div class="letter-card">أحبج يروحييي، أحبج حب ما أعرف شلون أوصفه ولا شلون أشرح حجمه، أحبج وأموت عليج وأتنفسج وأهواج وأخرب عليج وأتطوطح عليج واسكر بيج وأحب كل تفصيلة بيج وكل حرف يطلع منج وكل لحظة تجمعني وياج حتى لو بس بالكلام تدرين شنو؟ من تكولين إلي أحبك، والله أحس الدنيا كلها تصير حلوة بعيني، وأحس عندي كلام هواي أريد أكلج إياه بس مهما أحچي أحس ما وفيتج حقج، لأن أحبج أكثر من كل الكلام اللي أعرفه وأكثر من كل التعبير اللي أكدر أوصله إلج يا عمري إنتِ، يا حلاتج ويا حلاة هالكلمة منج، أحبج حب يخلي اسمج وحده يفرحني، ورسالتج وحدها تعدل مزاجي، وصوتج وحده يخليني أريد أسمعج أكثر وأكثر، أحبج وأحب وجودج وأحب سوالفج وأحب ضحكتج وأحب حتى تفاصيلج الصغيرة اللي يمكن إنتِ ما تنتبهين إلها بس أني أحبها كلش. وأريدج تعرفين شغلة، مو بس أحبج من تكولين أحبك، أني أحبج بكل الأوقات، حتى من تسكتين، حتى من تكونين ضايجة، حتى من ما يكون عندج حچي، وحتى من تكونين مو بأحسن حالاتج، تبقين غالية وعزيزة على كلبي.
+فدوة إلج ولعيونج ولروحج، أحبج يا أحلى شي صار بحياتي، وأحب أظل أعبرلج عن هالحب بطريقة تفرحج وتريحج،وأخليج تحسين شكد إنتِ إنسانة غالية ومحبوبة، وشكد وجودج يسوى عندي. أحبج حيل حيل حيل، وأموت عليج، وأتنفسج، وأهواج، وأخرب عليج، وأتطوطح عليج، وأظل أگول أحبج حتى لو كررتها ألف مرة، لأن كل مرة أگولها بيها إحساس جديد وكل مرة أحبج أكثر من قبل تعالي هنااااا، خلي أكلج أحبج مليون مرة وأشبع من هالحچي؟ لا والله ما أشبع، لأن إنتِ حلاتج تنحب وتنغزل بيها وتنحچالها أجمل الكلمات، يا بعد كلبي إنتِ ياحبيبي وحياتي وكلشي حلوه صار بعمري كله يعني تخيلي انتي من دخلتي الحياتي كلشي مو حلوو رايح وبدت ايامي تصير حلوه حـيـل حلوه حياتي من دخلتي بيه يمن رحت فدوة الكل خطوه تمشيها بيمن ربج خالقج متكوليلي يعني معقوله الطين الي ربع العالمين خلقني بيه هوى الطين الي خلقج مااصدك وين انتي وين اني وين.
+انت نعمتي بهاي الدنيا انت دنيتي كلها واني احبچ مو بس كلام انت كلشي بداخلي انت روحي انت حيلي انت عافيتي انت كلشي كلشي بالنسبه الي احس انو لكلام ميعبر ع الي بداخلي تجاهچ وماعرف شلون اوصف جمالچ وتصرفاتچ وسوالفچ لحلوهه ماگدر اعبر عن كلشي بالكتابهه انتِ الانسانه الي تخليني متفاعل بكلشي انتِ الي تخلين يومي يصير ححلو بوجودچ اني من اسمع صوتچ احس ملكت الدنيا كلها وأشياء بسيطه منچ حيل حيل تسعدني وتخليني فرحان اني محضوض حيل كل گلبي يجي اليوم الي ننجمع بي
+يا بعد روحي ياحلوة ايامي يادلال كلبي يا نبض احساسي يا فرحةة سنيني يا اغلى من عيوني يا حبي الاول والاخير يا راحةة بالي يا حظي الحلو يا اجمل اقداري يا ضحكة كلبي يا أمان عمري يا دفةة روحي يا حلاوةة دنيتي يا ربيع ايامي يا سكر روحي يا اجمل تفاصيل حياتي يا وجه الخير يا نور دربي يا فرحةة ما تنعاد يا اغلى من كلشي عندي ياحنيةة هالدنيا يا سكن روحي ياعوضي ربي الحلو يا امنيةة تحققت يا اجمل صدفةة صار ت بعمري
+انتِ مو بس حبيبي، انتِ الشخص اللي من احجي وياه انسهه كلشي، واللي من اشوفهه تهون عليهه الدنيا، واللي اتمنى تبقى ضحكته بوجهي طول عمر.
+انتِ حبيبي بكل حالاتج وبزعلج وبضحكتج وبفرحج
+وبهدوئج وبعصبيتج، وحتى بتفاصيلج الصغيرةة اللي يمكن انتِ ما تنتبه الها بس اني احبها كلها
+اني زلمه وگدد گلمتي ورااح اخذج ومرااح اخلي عذر گدامي لاا ضررف ولا گلشي جاان وراح اتحمل گلشي حته اخليج فرحانه ومرتاحه وعد منيي اخليج تكملين دراستج وتروحين جامعه وتاخذين القسم الي حللمج بي ورااح ادللج دلالل وعد مني الا اخليج مرتااحه بحيااتج وبدنيتج مادام ااني موجود ان شاء الله گلشي يصير حلوو مثلج يبعدد عمرري انتِ والله ماا مصدك رب العالمين رازقني بـ هيج نعمه مثلج كون الله لايحرمني منج ويطول بعمررج...ويحفظج ويخليج الي...بجاه امير المؤمنين واني اابقى طوول عمرري احبج واموت علييج وما راح اتغير عليج ولا احد يغيرني عليج لان انتِ غيرتيني ع الكل واني زلمة وگدد كلمتي مااراح اخلف بوعدي واخذج وغصبن ع الكل وراح اكون لج حبيب وسند والامان الي انتِ تردي..
+احبچ واموت عليج انتِ روحي من الدينا انتِ كلشي بيج يخبل لو طلبتي عمري اعتبره الج اريدج بس الي محد يشاركني بيج صوتج راحتي عيونج عالم ثاني انتِ مو بشر انت <span class="highlight-pink">الحب والحرب يسويني</span>
+لو اكدر انطيج شيء واحد بهالحياة جان انطيتج عيوني المدة دقيقة حتى تشوفين نفسج مثل ما اشوفج اني يمكن ما منتبة انتِ اشكد مميزة واشكد وجودج يطمئني واشكد روحج تختلف عن الباقين وبدون ما تحاولين بس لو تشوفين نفسج بعيني راح تعرفين ليش دائماً انجذب الج ليش دائماً ماخذة عيوني وليش مهما اشوف الناس يبقى الج شعور ثاني بكلبي احبج هواي
+      <div class="final-sign">I LOVE YOU يوسينيي</div>
+    </div>
+  </section>
+
+  <script>
+    const screens = {
+      start: document.getElementById("screen-start"),
+      gift: document.getElementById("screen-gift"),
+      prompt: document.getElementById("screen-prompt"),
+      wait: document.getElementById("screen-wait"),
+      countdown: document.getElementById("screen-countdown"),
+      letter: document.getElementById("screen-letter")
+    };
+
+    const startBtn = document.getElementById("start-btn");
+    const giftBox = document.getElementById("gift-box");
+    const giftMsg = document.getElementById("gift-msg");
+    const promptText = document.getElementById("prompt-text");
+    const promptActions = document.getElementById("prompt-actions");
+
+    const waitMsg = document.getElementById("wait-msg");
+    const waitTimer = document.getElementById("wait-timer");
+    const waitBar = document.getElementById("wait-bar");
+    const bigNum = document.getElementById("big-num");
+
+    let petalRainTimer = null;
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function openPrompt(text, buttons) {
+      promptText.textContent = text;
+      promptActions.innerHTML = "";
+      buttons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = "btn " + (b.ghost ? "btn-ghost" : "");
+        btn.textContent = b.label;
+        btn.addEventListener("click", b.onClick);
+        promptActions.appendChild(btn);
+      });
+      showScreen("prompt");
+    }
+
+    function spawnPetals(count = 16) {
+      const petals = ["🌹", "🌸", "🌺", "🌷"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "petal";
+        el.textContent = petals[Math.floor(Math.random() * petals.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (16 + Math.random() * 16) + "px";
+        el.style.animationDuration = (3.4 + Math.random() * 2.6) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6200);
+      }
+    }
+
+    function startPetalRain() {
+      if (petalRainTimer) return;
+      spawnPetals(22);
+      petalRainTimer = setInterval(() => spawnPetals(10), 900);
+    }
+
+    function startMinuteWait() {
+      const TOTAL = 60;
+      let remaining = TOTAL;
+      showScreen("wait");
+
+      function tick() {
+        const secs = String(remaining % 60).padStart(2, "0");
+        waitTimer.textContent = `00:${secs}`;
+        waitBar.style.width = `${((TOTAL - remaining) / TOTAL) * 100}%`;
+
+        if (remaining > 46) {
+          waitMsg.textContent = "يلا يوسيني تحمليني بس دقيقه";
+        } else if (remaining > 31) {
+          waitMsg.textContent = "الهدية دا تتحضر";
+        } else if (remaining > 16) {
+          waitMsg.textContent = "اصبري 🤌🏻";
+        } else {
+          waitMsg.textContent = "ما بقة شي بس ثواني🌚";
+        }
+      }
+
+      tick();
+      const timer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          waitBar.style.width = "100%";
+          waitMsg.textContent = "كملت كملت";
+          setTimeout(runFinalThreeCountdown, 900);
+          return;
+        }
+        tick();
+      }, 1000);
+    }
+
+    function runFinalThreeCountdown() {
+      showScreen("countdown");
+      const nums = ["1", "2", "3"];
+      let i = 0;
+
+      function showNum() {
+        bigNum.textContent = nums[i];
+        bigNum.style.animation = "none";
+        void bigNum.offsetWidth;
+        bigNum.style.animation = "popNum 0.55s cubic-bezier(0.2, 1.4, 0.3, 1)";
+        i++;
+
+        if (i < nums.length) {
+          setTimeout(showNum, 1000);
+        } else {
+          setTimeout(explodeGiftAndShowLetter, 950);
+        }
+      }
+
+      showNum();
+    }
+
+    function explodeGiftAndShowLetter() {
+      document.body.classList.add("burst-bg");
+      startPetalRain();
+      showScreen("gift");
+      giftMsg.textContent = "انفجرت الهدية 🌸";
+      giftBox.classList.add("explode");
+      spawnPetals(38);
+
+      setTimeout(() => {
+        showScreen("letter");
+      }, 1150);
+    }
+
+    startBtn.addEventListener("click", () => {
+      showScreen("gift");
+    });
+
+    giftBox.addEventListener("click", () => {
+      giftBox.classList.remove("shake");
+      void giftBox.offsetWidth;
+      giftBox.classList.add("shake");
+
+      openPrompt("تحبنيي؟", [
+        {
+          label: "إي",
+          onClick: () => {
+            openPrompt("شو ما صدكت 🌚", [
+              {
+                label: "أموت عليك",
+                onClick: () => {
+                  openPrompt("سويلي واهس اكثر دا افتح الهدية", [
+                    {
+                      label: "أحبكككك والله",
+                      onClick: () => {
+                        openPrompt("بعد وحدة", [
+                          {
+                            label: "أحبك",
+                            onClick: () => {
+                              openPrompt("يوسينيي جاهزةةةة", [
+                                {
+                                  label: "إي",
+                                  onClick: () => startMinuteWait()
+                                }
+                              ]);
+                            }
+                          }
+                        ]);
+                      }
+                    }
+                  ]);
+                }
+              },
+              {
+                label: "بكيفك",
+                ghost: true,
+                onClick: () => {
+                  openPrompt("ارجعي احسن الج", [
+                    {
+                      label: "تحبنيي؟",
+                      onClick: () => giftBox.click()
+                    }
+                  ]);
+                }
+              }
+            ]);
+          }
+        },
+        {
+          label: "لا",
+          ghost: true,
+          onClick: () => {
+            openPrompt("لعد ما افتحها", [
+              {
+                label: "جربي مرة ثانية",
+                ghost: true,
+                onClick: () => showScreen("gift")
+              }
+            ]);
+          }
+        }
+      ]);
+    });
+  </script>
+</body>
+</html>
